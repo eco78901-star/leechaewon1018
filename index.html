@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎨 인터랙티브 슬라이더</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;700&display=swap');
+
+        :root {
+            --primary-color: #6a11cb;
+            --secondary-color: #2575fc;
+            --background-color: #f0f2f5;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --value-bar-height: 25px;
+            --slider-thumb-size: 20px;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            color: var(--text-color);
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background: linear-gradient(135deg, #f5f7fa, #c3cfe2);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            max-width: 600px;
+            width: 100%;
+            animation: fadeIn 1s ease-in-out;
+            position: relative;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .header {
+            color: var(--primary-color);
+            font-size: 2.5em;
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.1);
+        }
+
+        .info {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        #txt1 {
+            width: 80%;
+            padding: 15px;
+            font-size: 3em;
+            font-weight: 700;
+            color: white;
+            text-align: center;
+            border: none;
+            border-radius: 10px;
+            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.1);
+            transition: background-color 0.5s ease;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+            margin-bottom: 30px;
+        }
+
+        .slider-wrapper {
+            position: relative;
+            width: 90%;
+            margin: 0 auto;
+        }
+
+        #sl0 {
+            width: 100%;
+            -webkit-appearance: none;
+            appearance: none;
+            height: 12px;
+            background: linear-gradient(to right, var(--secondary-color), var(--primary-color));
+            border-radius: 6px;
+            outline: none;
+            transition: background 0.3s ease;
+            position: relative;
+            z-index: 1;
+        }
+
+        #sl0::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: var(--slider-thumb-size);
+            height: var(--slider-thumb-size);
+            background: var(--card-background);
+            border: 3px solid var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        #sl0::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        
+        #sl0::-moz-range-thumb {
+            width: var(--slider-thumb-size);
+            height: var(--slider-thumb-size);
+            background: var(--card-background);
+            border: 3px solid var(--primary-color);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease;
+        }
+
+        #sl0::-moz-range-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        .slider-value-display {
+            position: absolute;
+            top: calc(-1 * var(--value-bar-height) - 10px);
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: var(--value-bar-height);
+            line-height: var(--value-bar-height);
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 5px;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: left 0.1s linear, background-color 0.5s ease;
+            z-index: 2;
+        }
+
+        .slider-value-display::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 50%;
+            transform: translateX(-50%) rotate(45deg);
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-color);
+            z-index: -1;
+        }
+
+        .range-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 5px;
+            font-size: 0.9em;
+            color: #888;
+        }
+    </style>
+    <script>
+        function setvalue() {
+            const slider = document.getElementById('sl0');
+            const textbox = document.getElementById('txt1');
+            const valueDisplay = document.getElementById('sliderValue');
+            const value = slider.value;
+            const min = slider.min;
+            const max = slider.max;
+
+            // 텍스트 필드에 값 설정
+            textbox.value = value;
+            
+            // 슬라이더 값에 따른 배경색 변경
+            const percentage = (value - min) / (max - min);
+            const hue = (1 - percentage) * 240; // 240은 HSL의 파란색(Blue)
+            textbox.style.backgroundColor = `hsl(${hue}, 80%, 50%)`;
+
+            // 슬라이더 바 위 값 표시
+            valueDisplay.textContent = value;
+            const sliderWidth = slider.offsetWidth;
+            const thumbWidth = 20; // CSS 변수와 일치하도록 설정
+            const position = ((value - min) / (max - min)) * (sliderWidth - thumbWidth);
+            valueDisplay.style.left = `${position + (thumbWidth / 2)}px`;
+            valueDisplay.style.backgroundColor = `hsl(${hue}, 80%, 50%)`;
+        }
+
+        window.onload = function() {
+            setvalue();
+        };
+    </script>
+</head>
+<body>
+    <div class="container">
+        <h1 class="header">🎨 인터랙티브 슬라이더</h1>
+        <p class="info">슬라이더를 움직여보세요! 값과 색상이 실시간으로 변합니다.</p>
+        <input id='txt1' type='text' value='1234' readonly>
+        <div class="slider-wrapper">
+            <input id='sl0' type='range' oninput='setvalue();' min='0' max='10000'>
+            <span id="sliderValue" class="slider-value-display"></span>
+            <div class="range-labels">
+                <span>0</span>
+                <span>10000</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
